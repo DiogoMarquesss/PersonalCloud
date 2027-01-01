@@ -3,6 +3,7 @@ using PersonalCloud.Files.Api.Services.Interfaces;
 using PersonalCloud.Files.Data.Entities;
 using PersonalCloud.Files.Data.Context;
 using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
+using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace PersonalCloud.Files.Api.Services;
 
@@ -45,6 +46,12 @@ public class FileService : IFileService
         }
     }
 
+    /// <summary>
+    /// Search a file
+    /// </summary>
+    /// <param name="fileId">Unique Id of Wanted File</param>
+    /// <param name="userId">Used to security ckeck</param>
+    /// <returns>Retutrn the file if </returns>
     public async Task<(Stream? Stream, FileItem? File)> GetFileAsync(Guid fileId,string userId)
     {
         var file = await _context.Files
@@ -79,6 +86,28 @@ public class FileService : IFileService
 
         _context.Files.Remove(file);
         
+        await _context.SaveChangesAsync();
+
+        return true;
+    }
+
+    public async Task<bool> ChangeFileName(string newName, Guid fileId, string userId)
+    {
+        var file = await _context.Files
+            .FirstOrDefaultAsync(f =>
+                f.Id == fileId &&
+                f.UserId == userId);
+
+        if (file == null)
+            return false;
+
+        var fileExists = _localFileStorage.FileExists(file.StoragePath);
+
+        if (!fileExists)
+            return false;
+
+        file.Name = newName;
+
         await _context.SaveChangesAsync();
 
         return true;

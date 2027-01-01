@@ -69,4 +69,16 @@ public class LocalFileStorageService : ILocalFileStorage
             return false;
         }
     }
+
+    public bool FileExists(string relativePath)
+    {
+        var basePath = Environment.GetEnvironmentVariable("STORAGE_BASE_PATH");
+
+        if (string.IsNullOrWhiteSpace(basePath))
+            throw new InvalidOperationException("Storage path not configured.");
+
+        var filePath = Path.Combine(basePath, relativePath);
+
+        return File.Exists(filePath);
+    }
 }

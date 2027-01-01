@@ -72,4 +72,28 @@ public class FilesController : ControllerBase
 
         return Ok("File remove with sucess");
     }
+
+    [HttpPut("{id}/rename")]
+    public async Task<IActionResult> ChangeFileName(Guid id,[FromQuery] string newName)
+    {
+        var userId = User.GetUserId();
+
+        if (string.IsNullOrEmpty(userId))
+            return Unauthorized();
+
+        if (string.IsNullOrWhiteSpace(newName))
+            return BadRequest("File name cannot be empty.");
+
+        var result = await _fileService.ChangeFileName(
+            newName,
+            id,
+            userId);
+
+        if (!result)
+            return NotFound("File not found.");
+
+        return Ok("File name successfully updated.");
+    }
+
+
 }
